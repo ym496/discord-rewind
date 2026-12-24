@@ -382,8 +382,8 @@ async def export_channel(
     except discord.PrivilegedIntentsRequired as exc:
         raise RuntimeError(
             "Message Content Intent is not enabled in the Discord Developer Portal. "
-            "Enable 'Message Content Intent' under Bot -> Privileged Gateway Intents "
-            "(see SETUP.md), or re-run with --no-content-intent to fetch reactions/counts without text."
+            "Enable 'Message Content Intent' under Bot -> Privileged Gateway Intents, "
+            "or re-run with --no-content-intent to fetch reactions/counts without text."
         ) from exc
     except discord.LoginFailure as exc:
         raise RuntimeError("Invalid DISCORD_BOT_TOKEN. Check your .env file.") from exc
@@ -454,7 +454,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     token = os.getenv("DISCORD_BOT_TOKEN", "").strip()
     if not token or token == "your_bot_token_here":
-        print("Error: DISCORD_BOT_TOKEN is missing in .env (see SETUP.md).", file=sys.stderr)
+        print("Error: DISCORD_BOT_TOKEN is missing in .env.", file=sys.stderr)
         return 1
     if args.channel_id is None:
         print("Error: --channel-id or numeric CHANNEL_ID in .env is required.", file=sys.stderr)

@@ -27,7 +27,7 @@ Discord Channel
 
 ## Quick Start
 
-See [SETUP.md](SETUP.md) for creating a bot and copying your channel ID.
+Create a Discord bot with `View Channels` + `Read Message History` permissions (permission integer `66560`) and enable Message Content Intent.
 
 ```bash
 cp .env.example .env      # Add DISCORD_BOT_TOKEN, CHANNEL_ID, TARGET_EMOJI
