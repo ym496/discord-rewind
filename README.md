@@ -1,6 +1,10 @@
 # Discord Rewind
 
-A two-stage tool that exports a single Discord channel's message history using a **read-only bot** and generates a Markdown summary plus a standalone interactive HTML dashboard — completely offline after fetching.
+A stupid bot I created to figure out who got the most reactions on their shitposting posts over the span of a year among my online friends.
+
+It exports a single Discord channel's message history using a **read-only bot** and generates a Markdown summary plus a standalone interactive HTML dashboard — completely offline after fetching.
+
+![Discord Rewind Dashboard](https://i.ibb.co/fdq60XXK/Screenshot-From-2026-12-24-21-40-13.png)
 
 ## How It Works
 
