@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ ov.year }} Discord Rewind — #{{ ov.channel_name }}</title>
+  <style>
+    :root {
+      --bg: #1e1f22;
+      --panel: #2b2d31;
+      --msg-bg: #313338;
+      --msg-hover: #2e3035;
+      --border: #3f4147;
+      --text: #dbdee1;
+      --text-strong: #f2f3f5;
+      --muted: #949ba4;
+      --blurple: #5865f2;
+      --blurple-soft: rgba(88, 101, 242, 0.18);
+      --amber: #f0b232;
+      --link: #00a8fc;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "gg sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.45;
+      padding: 24px 16px 64px;
+    }
+    .container { max-width: 1140px; margin: 0 auto; }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+    .header-meta { margin-top: 4px; color: var(--muted); font-size: 13px; }
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 5px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: var(--sans);
+      cursor: pointer;
+    }
+    .mode-btn:hover { color: var(--text-strong); }
+    .mode-btn.active {
+      background: var(--blurple);
+      color: #fff;
+    }
+    .target-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-strong);
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .metric-cell {
+      padding: 15px 16px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .metric-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .metric-val {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-strong);
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-sub {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin: 26px 0 12px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+    .section-sub { font-size: 12px; color: var(--muted); }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 860px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .chart-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-strong);
+      margin: 0;
+    }
+    .chart-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .legend-bar {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: #464952;
+    }
+    .legend-line {
+      width: 12px;
+      height: 2.5px;
+      border-radius: 2px;
+      background: var(--blurple);
+    }
+    .svg-wrap { width: 100%; overflow: hidden; }
+    .svg-wrap svg { display: block; width: 100%; height: auto; }
+
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px 18px;
+      margin-top: 12px;
+    }
+    .emoji-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 56px;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .emoji-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-strong);
+    }
+    .emoji-track {
+      height: 7px;
+      background: #1e1f22;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .emoji-fill {
+      height: 100%;
+      background: var(--blurple);
+      border-radius: 3px;
+    }
+    .emoji-cnt {
+      text-align: right;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    input[type="search"], select {
+      background: #1e1f22;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-family: var(--sans);
+    }
+    input[type="search"]:focus, select:focus {
+      outline: none;
+      border-color: var(--blurple);
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    th:hover, th.sort-active { color: var(--text-strong); }
+    th.num, td.num {
+      text-align: right;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.025); }
+    .user-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: var(--text-strong);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .user-btn:hover .user-label {
+      color: var(--link);
+      text-decoration: underline;
+    }
+    .mini-av {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .best-link {
+      color: var(--link);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .best-link:hover { text-decoration: underline; }
+    .table-footer {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding-top: 14px;
+    }
+
+    .discord-feed {
+      background: var(--msg-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .discord-channel-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .discord-channel-name {
+      font-weight: 700;
+      color: var(--text-strong);
+      font-size: 14px;
+    }
+    .discord-channel-name span { color: var(--muted); margin-right: 4px; }
+    .discord-msg {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      transition: background 0.1s ease;
+    }
+    .discord-msg:hover { background: var(--msg-hover); }
+    .discord-av {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 2px;
+      user-select: none;
+    }
+    .discord-msg-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .discord-author-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .discord-author { font-size: 15px; font-weight: 600; color: var(--text-strong); }
+    .discord-handle { font-size: 12px; color: var(--muted); }
+    .discord-time { font-size: 12px; color: var(--muted); }
+    .discord-fwd {
+      font-size: 11px;
+      color: var(--muted);
+      background: #232428;
+      border-radius: 4px;
+      padding: 1px 5px;
+    }
+    .post-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .jump-btn {
+      font-size: 11.5px;
+      color: var(--text);
+      background: #232428;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 7px;
+      text-decoration: none;
+    }
+    .jump-btn:hover {
+      border-color: var(--blurple);
+      color: #fff;
+    }
+    .discord-rank {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: #232428;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 6px;
+    }
+    .discord-text {
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 6px;
+    }
+    .discord-text a { color: var(--link); text-decoration: none; }
+    .discord-text a:hover { text-decoration: underline; }
+    .discord-media-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 6px 0 8px;
+    }
+    .discord-img {
+      display: block;
+      max-width: min(100%, 460px);
+      max-height: 440px;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      background: #1e1f22;
+      cursor: zoom-in;
+    }
+    .discord-video {
+      display: block;
+      max-width: min(100%, 480px);
+      max-height: 420px;
+      border-radius: 8px;
+      background: #000;
+    }
+    .media-fallback {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      max-width: 460px;
+    }
+    .media-fallback a { color: var(--link); text-decoration: none; }
+    .discord-embed {
+      max-width: 480px;
+      background: #2b2d31;
+      border-left: 4px solid var(--blurple);
+      border-radius: 4px;
+      padding: 10px 12px;
+      margin: 6px 0 8px;
+    }
+    .discord-embed-title { font-weight: 600; color: var(--link); font-size: 13.5px; margin-bottom: 3px; }
+    .discord-embed-desc { font-size: 13px; color: var(--text); }
+    .discord-reactions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .rxn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: #2b2d31;
+      border: 1px solid transparent;
+      font-size: 13px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .rxn-pill.is-target {
+      background: var(--blurple-soft);
+      border-color: var(--blurple);
+      color: #dee0fc;
+      font-weight: 600;
+    }
+    .rxn-emoji-img { width: 16px; height: 16px; object-fit: contain; }
+    .rxn-burst-tag { font-size: 10px; color: var(--amber); margin-left: 2px; }
+    .inline-emoji {
+      display: inline-block;
+      width: 17px;
+      height: 17px;
+      object-fit: contain;
+      vertical-align: -3px;
+    }
+
+    .custom-select {
+      position: relative;
+      display: inline-block;
+    }
+    .custom-select-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #1e1f22;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-family: var(--sans);
+      cursor: pointer;
+      min-width: 155px;
+    }
+    .custom-select-btn:hover,
+    .custom-select.open .custom-select-btn {
+      border-color: var(--blurple);
+    }
+    .custom-select-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .custom-select-caret {
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .custom-select-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      min-width: 100%;
+      width: max-content;
+      background: #111214;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      display: none;
+      z-index: 60;
+    }
+    .custom-select.open .custom-select-menu { display: block; }
+    .custom-select-opt {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 9px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: var(--sans);
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .custom-select-opt:hover { background: #2b2d31; }
+    .custom-select-opt.active {
+      background: var(--blurple-soft);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .feed-footer {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      background: #383a40;
+      color: var(--text-strong);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-family: var(--sans);
+      cursor: pointer;
+    }
+    .btn:hover { background: #43464d; }
+    .btn-primary { background: var(--blurple); border-color: var(--blurple); }
+    .btn-primary:hover { background: #4752c4; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--msg-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: min(760px, 100%);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+    .modal-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .modal-close {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      width: 30px;
+      height: 30px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .modal-close:hover { background: #383a40; }
+    .modal-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 8px 18px 0;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--sans);
+      cursor: pointer;
+    }
+    .modal-tab:hover { color: var(--text-strong); }
+    .modal-tab.active {
+      color: var(--text-strong);
+      border-bottom-color: var(--blurple);
+    }
+    .modal-body { overflow-y: auto; }
+    .modal-stats { padding: 18px; }
+    .modal-stats-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 20px;
+    }
+    .breakdown-row {
+      display: grid;
+      grid-template-columns: 95px 1fr 110px;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .breakdown-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      color: var(--text-strong);
+    }
+    .breakdown-track {
+      height: 8px;
+      background: #1e1f22;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .breakdown-fill {
+      height: 100%;
+      background: var(--blurple);
+      border-radius: 3px;
+    }
+    .breakdown-fill.is-zero { background: #464952; }
+    .breakdown-val {
+      text-align: right;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .row-btn {
+      background: #1e1f22;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-family: var(--sans);
+      cursor: pointer;
+    }
+    .row-btn:hover {
+      border-color: var(--blurple);
+      color: #fff;
+    }
+
+    .chart-tooltip {
+      position: fixed;
+      pointer-events: none;
+      display: none;
+      z-index: 95;
+      background: #111214;
+      color: var(--text-strong);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 12px;
+      line-height: 1.4;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 94vw;
+      max-height: 92vh;
+      border-radius: 6px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>#{{ ov.channel_name }} &mdash; {{ ov.year }} Rewind</h1>
+        <div class="header-meta" id="headerMeta">
+          {{ ov.guild_name }} &bull; {{ ov.timezone }}
+          {% if ov.bots_excluded %} &bull; {{ ov.bots_excluded }} bot messages excluded{% endif %}
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="mode-switch" role="tablist" aria-label="Post filter">
+          <button class="mode-btn" id="modeAllBtn" data-mode="all">All Posts ({{ "{:,}".format(all_count) }})</button>
+          <button class="mode-btn" id="modeMediaBtn" data-mode="media" title="Images, videos, attachments, embeds, and link posts">Media &amp; Links ({{ "{:,}".format(media_count) }})</button>
+        </div>
+        <div class="target-pill" id="trackingPill"></div>
+      </div>
+    </header>
+
+    <section class="summary-strip" id="summaryStrip"></section>
+
+    <div class="section-head">
+      <h2>Activity Overview</h2>
+    </div>
+
+    <section class="charts-grid">
+      <div class="panel">
+        <div class="chart-head">
+          <div class="chart-title" id="monthlyChartTitle">Monthly Posts &amp; Reactions</div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-bar"></span>Posts</span>
+            <span class="legend-item"><span class="legend-line"></span><span id="monthlyLegendEmoji"></span></span>
+          </div>
+        </div>
+        <div class="svg-wrap" id="monthlyChart"></div>
+      </div>
+
+      <div class="panel">
+        <div class="chart-head">
+          <div class="chart-title">Top Contributors</div>
+          <div id="userMetricSelectWrap"></div>
+        </div>
+        <div class="svg-wrap" id="userBarChart"></div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top: 14px;">
+      <div class="chart-title">Top Emojis in #{{ ov.channel_name }}</div>
+      <div class="emoji-grid" id="emojiGrid"></div>
+    </section>
+
+    <div class="section-head">
+      <h2>User Leaderboard</h2>
+    </div>
+
+    <section class="panel">
+      <div class="controls">
+        <input id="userSearch" type="search" placeholder="Search user..." />
+        <span class="section-sub" id="userCountLabel"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="leaderboardTable">
+          <thead>
+            <tr>
+              <th class="num" data-col="0" data-type="num">#</th>
+              <th data-col="1" data-type="str">User</th>
+              <th class="num" data-col="2" data-type="num">Posts</th>
+              <th class="num" data-col="3" data-type="num" id="thTargetRxns"></th>
+              <th class="num" data-col="4" data-type="num">Total Reactions (All Emojis)</th>
+              <th class="num" data-col="5" data-type="num" id="thTargetPerPost" title="Target reactions divided by posts"></th>
+              <th class="num" data-col="6" data-type="num" id="thPostsPerTarget" title="Posts sent per 1 target reaction"></th>
+              <th class="num" data-sortable="false"></th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+      </div>
+      <div class="table-footer" id="leaderboardFooter" style="display:none;"></div>
+    </section>
+
+    <div class="section-head">
+      <h2 id="postsSectionTitle">Top Posts</h2>
+    </div>
+
+    <section class="discord-feed">
+      <div class="discord-channel-bar">
+        <div class="discord-channel-name"><span>#</span>{{ ov.channel_name }}</div>
+        <div class="controls-group">
+          <select id="postAuthorFilter" aria-label="Filter posts by user"></select>
+          <div id="postSortWrap"></div>
+          <input id="postSearch" type="search" placeholder="Search posts..." />
+        </div>
+      </div>
+
+      <div id="postsContainer"></div>
+      <div class="feed-footer" id="postsFooter" style="display:none;"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="userModal" role="dialog" aria-modal="true" aria-labelledby="modalUserTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-user" id="modalUserHeader"></div>
+        <button class="modal-close" id="modalCloseBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-tabs" role="tablist">
+        <button class="modal-tab active" id="modalTabPosts" type="button">Top Posts</button>
+        <button class="modal-tab" id="modalTabStats" type="button">Post Breakdown</button>
+      </div>
+      <div class="modal-body" id="modalUserBody"></div>
+    </div>
+  </div>
+
+  <div class="chart-tooltip" id="chartTooltip"></div>
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
+  <script id="appData" type="application/json">{{ app_payload_json|safe }}</script>
+  <script>
+    (function () {
+      const appData = JSON.parse(document.getElementById("appData").textContent);
+      let currentMode = appData.default_mode || "all";
+      let userVisibleLimit = 10;
+      let postVisibleLimit = 15;
+      let sortCol = 3;
+      let sortDesc = true;
+
+      const tooltip = document.getElementById("chartTooltip");
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightboxImg");
+      const userModal = document.getElementById("userModal");
+      const modalUserHeader = document.getElementById("modalUserHeader");
+      const modalUserBody = document.getElementById("modalUserBody");
+      const modalTabPosts = document.getElementById("modalTabPosts");
+      const modalTabStats = document.getElementById("modalTabStats");
+      const modalCloseBtn = document.getElementById("modalCloseBtn");
+      let modalCurrentUser = null;
+      let modalActiveTab = "posts";
+
+      const modeAllBtn = document.getElementById("modeAllBtn");
+      const modeMediaBtn = document.getElementById("modeMediaBtn");
+      const userSearch = document.getElementById("userSearch");
+      const authorFilter = document.getElementById("postAuthorFilter");
+      const postSearch = document.getElementById("postSearch");
+
+      let userMetricValue = "target_reactions";
+      let postSortValue = "rxn_desc";
+      const openSelects = [];
+
+      function currentView() {
+        return appData.views[currentMode] || appData.views.all;
+      }
+
+      function showTip(evt, html) {
+        tooltip.innerHTML = html;
+        tooltip.style.display = "block";
+        const pad = 12;
+        const rect = tooltip.getBoundingClientRect();
+        let left = evt.clientX + pad;
+        let top = evt.clientY + pad;
+        if (left + rect.width > window.innerWidth - 8) left = evt.clientX - rect.width - pad;
+        if (top + rect.height > window.innerHeight - 8) top = evt.clientY - rect.height - pad;
+        tooltip.style.left = left + "px";
+        tooltip.style.top = top + "px";
+      }
+      function hideTip() { tooltip.style.display = "none"; }
+
+      function svgEl(tag, attrs, text) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, String(v));
+        if (text !== undefined) el.textContent = text;
+        return el;
+      }
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function safeUrl(url) {
+        if (!url) return "";
+        if (url.startsWith("media/") || url.startsWith("https://") || url.startsWith("http://")) return url;
+        return "";
+      }
+
+      function emojiHtml(ov, size) {
+        const px = size || 17;
+        const eUrl = safeUrl(ov.target_emoji_url);
+        if (eUrl) {
+          return `<img class="inline-emoji" style="width:${px}px;height:${px}px;" src="${esc(eUrl)}" alt="${esc(ov.target_emoji)}" title="${esc(ov.target_emoji)}" onerror="this.outerHTML=this.alt" />`;
+        }
+        return esc(ov.target_emoji);
+      }
+
+      function createCustomSelect(containerEl, initialValue, onChange) {
+        const wrap = document.createElement("div");
+        wrap.className = "custom-select";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "custom-select-btn";
+        btn.setAttribute("aria-expanded", "false");
+        const labelSpan = document.createElement("span");
+        labelSpan.className = "custom-select-label";
+        const caret = document.createElement("span");
+        caret.className = "custom-select-caret";
+        caret.textContent = "▾";
+        btn.append(labelSpan, caret);
+
+        const menu = document.createElement("div");
+        menu.className = "custom-select-menu";
+        wrap.append(btn, menu);
+        containerEl.replaceChildren(wrap);
+
+        let selected = initialValue;
+        let opts = [];
+
+        function close() {
+          wrap.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+        }
+
+        btn.addEventListener("click", (evt) => {
+          evt.stopPropagation();
+          const willOpen = !wrap.classList.contains("open");
+          openSelects.forEach(fn => fn());
+          if (willOpen) {
+            wrap.classList.add("open");
+            btn.setAttribute("aria-expanded", "true");
+          }
+        });
+
+        openSelects.push(close);
+
+        return {
+          setOptions(newOpts) {
+            opts = newOpts;
+            menu.innerHTML = "";
+            opts.forEach((opt) => {
+              const item = document.createElement("button");
+              item.type = "button";
+              item.className = "custom-select-opt" + (opt.value === selected ? " active" : "");
+              item.innerHTML = opt.html;
+              item.addEventListener("click", () => {
+                selected = opt.value;
+                this.syncLabel();
+                close();
+                onChange(selected);
+              });
+              menu.appendChild(item);
+            });
+            this.syncLabel();
+          },
+          syncLabel() {
+            const active = opts.find(o => o.value === selected) || opts[0];
+            labelSpan.innerHTML = active ? active.html : "";
+            Array.from(menu.children).forEach((child, idx) => {
+              child.classList.toggle("active", opts[idx] && opts[idx].value === selected);
+            });
+          }
+        };
+      }
+
+      document.addEventListener("click", () => openSelects.forEach(fn => fn()));
+
+      const userMetricSelect = createCustomSelect(
+        document.getElementById("userMetricSelectWrap"),
+        userMetricValue,
+        (val) => {
+          userMetricValue = val;
+          renderUserBars(currentView());
+        }
+      );
+
+      const postSortSelect = createCustomSelect(
+        document.getElementById("postSortWrap"),
+        postSortValue,
+        (val) => {
+          postSortValue = val;
+          postVisibleLimit = 15;
+          renderPosts(currentView());
+        }
+      );
+
+      function formatMessageText(raw) {
+        if (!raw) return "";
+        const urlRe = /https?:\/\/[^\s<>"']+/g;
+        let out = "";
+        let last = 0;
+        let m;
+        while ((m = urlRe.exec(raw)) !== null) {
+          out += esc(raw.slice(last, m.index));
+          const clean = m[0].replace(/[).,;!?]+$/, "");
+          const trailing = m[0].slice(clean.length);
+          const safe = safeUrl(clean);
+          if (safe) {
+            out += '<a href="' + esc(safe) + '" target="_blank" rel="noopener noreferrer">' + esc(clean) + "</a>" + esc(trailing);
+          } else {
+            out += esc(m[0]);
+          }
+          last = m.index + m[0].length;
+        }
+        out += esc(raw.slice(last));
+        return out;
+      }
+
+      function makeAvatarNode(avatarUrl, color, initial, cls) {
+        const wrap = document.createElement("div");
+        const src = safeUrl(avatarUrl);
+        if (src) {
+          const img = document.createElement("img");
+          img.className = cls;
+          img.src = src;
+          img.alt = "";
+          img.loading = "lazy";
+          img.onerror = () => {
+            const fb = document.createElement("div");
+            fb.className = cls;
+            fb.style.background = color;
+            fb.textContent = initial;
+            wrap.replaceChildren(fb);
+          };
+          wrap.appendChild(img);
+        } else {
+          const fb = document.createElement("div");
+          fb.className = cls;
+          fb.style.background = color;
+          fb.textContent = initial;
+          wrap.appendChild(fb);
+        }
+        return wrap;
+      }
+
+      function renderSummary(view) {
+        const ov = view.overview;
+        const eHtml = emojiHtml(ov, 16);
+        const eSmall = emojiHtml(ov, 14);
+        const postsLabel = currentMode === "media" ? "Media & Link Posts" : "Total Posts";
+        const postsSub = currentMode === "media"
+          ? "images, videos, embeds & links"
+          : `${ov.media_posts.toLocaleString()} with media/links`;
+
+        const pprText = ov.posts_per_reaction !== null
+          ? `${ov.posts_per_reaction.toFixed(1)} posts / ${eSmall}`
+          : "—";
+
+        document.getElementById("trackingPill").innerHTML = `Tracking: ${emojiHtml(ov, 18)}`;
+        document.getElementById("monthlyChartTitle").innerHTML = `Monthly Posts &amp; ${eHtml} Reactions`;
+        document.getElementById("monthlyLegendEmoji").innerHTML = `${eSmall} Reactions`;
+        document.getElementById("thTargetRxns").innerHTML = `${eSmall} Reactions`;
+        document.getElementById("thTargetPerPost").innerHTML = `${eSmall} / Post`;
+        document.getElementById("thPostsPerTarget").innerHTML = `Posts / ${eSmall}`;
+
+        userMetricSelect.setOptions([
+          { value: "target_reactions", html: `${eSmall} Reactions` },
+          { value: "posts", html: "Posts Sent" },
+          { value: "reactions_per_post", html: `${eSmall} / Post` },
+          { value: "all_reactions", html: "Total Reactions (All Emojis)" },
+        ]);
+
+        postSortSelect.setOptions([
+          { value: "rxn_desc", html: `Most ${eSmall} reactions` },
+          { value: "date_desc", html: "Newest first" },
+          { value: "date_asc", html: "Oldest first" },
+        ]);
+
+        document.getElementById("summaryStrip").innerHTML = `
+          <div class="metric-cell">
+            <div class="metric-label">Total ${eSmall} Reactions</div>
+            <div class="metric-val">${ov.total_target_reactions.toLocaleString()}</div>
+            <div class="metric-sub">${ov.reacted_posts.toLocaleString()} reacted post(s)${ov.total_target_burst ? ` &bull; ${ov.total_target_burst} super` : ""}</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">${postsLabel}</div>
+            <div class="metric-val">${ov.total_messages.toLocaleString()}</div>
+            <div class="metric-sub">${postsSub}</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">Total Reactions (All Emojis)</div>
+            <div class="metric-val">${ov.total_all_reactions.toLocaleString()}</div>
+            <div class="metric-sub">all emojis combined</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">Active Users</div>
+            <div class="metric-val">${ov.unique_authors.toLocaleString()}</div>
+            <div class="metric-sub">${ov.avg_per_post.toFixed(2)} ${eSmall}/post &bull; ${pprText}</div>
+          </div>
+        `;
+      }
+
+      function renderMonthly(view) {
+        const container = document.getElementById("monthlyChart");
+        container.innerHTML = "";
+        const months = view.monthly;
+        const eSmall = emojiHtml(view.overview, 14);
+        const W = 600, H = 250;
+        const pad = { top: 20, right: 44, bottom: 30, left: 44 };
+        const pw = W - pad.left - pad.right;
+        const ph = H - pad.top - pad.bottom;
+
+        const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+        const maxPosts = Math.max(1, ...months.map(m => m.posts));
+        const maxRxns = Math.max(1, ...months.map(m => m.target_reactions));
+        const syPosts = p => pad.top + ph - (p / maxPosts) * ph;
+        const syRxns = r => pad.top + ph - (r / maxRxns) * ph;
+
+        for (let i = 0; i <= 4; i++) {
+          const y = pad.top + ph - (ph * i) / 4;
+          const pVal = Math.round((maxPosts * i) / 4);
+          const rVal = Math.round((maxRxns * i) / 4);
+          svg.appendChild(svgEl("line", { x1: pad.left, x2: W - pad.right, y1: y, y2: y, stroke: "#3f4147", "stroke-width": 1 }));
+          svg.appendChild(svgEl("text", { x: pad.left - 8, y: y + 4, "text-anchor": "end", fill: "#949ba4", "font-size": 10, "font-family": "var(--mono)" }, pVal));
+          svg.appendChild(svgEl("text", { x: W - pad.right + 8, y: y + 4, "text-anchor": "start", fill: "#8ea1ff", "font-size": 10, "font-family": "var(--mono)" }, rVal));
+        }
+
+        const slotW = pw / months.length;
+        const barW = slotW * 0.5;
+        const linePts = [];
+
+        months.forEach((m, idx) => {
+          const cx = pad.left + idx * slotW + slotW / 2;
+          const bx = cx - barW / 2;
+          const by = syPosts(m.posts);
+          const bh = Math.max(0, pad.top + ph - by);
+          const bar = svgEl("rect", { x: bx, y: by, width: barW, height: bh, rx: 2, fill: "#464952", style: "cursor:pointer;" });
+          bar.addEventListener("mousemove", (evt) => {
+            showTip(evt, `<strong>${m.month}</strong><br/>Posts: ${m.posts}<br/>${eSmall} Reactions: ${m.target_reactions}<br/>All Emojis: ${m.all_reactions}`);
+          });
+          bar.addEventListener("mouseleave", hideTip);
+          svg.appendChild(bar);
+          svg.appendChild(svgEl("text", { x: cx, y: H - 10, "text-anchor": "middle", fill: "#949ba4", "font-size": 10 }, m.month));
+          linePts.push({ cx, cy: syRxns(m.target_reactions), m });
+        });
+
+        const pathD = linePts.map((pt, i) => `${i === 0 ? "M" : "L"}${pt.cx.toFixed(1)},${pt.cy.toFixed(1)}`).join(" ");
+        svg.appendChild(svgEl("path", { d: pathD, fill: "none", stroke: "#5865f2", "stroke-width": 2.2 }));
+
+        linePts.forEach(({ cx, cy, m }) => {
+          const dot = svgEl("circle", { cx, cy, r: 3.8, fill: "#5865f2", stroke: "#f2f3f5", "stroke-width": 1.2, style: "cursor:pointer;" });
+          dot.addEventListener("mousemove", (evt) => {
+            showTip(evt, `<strong>${m.month}</strong><br/>Posts: ${m.posts}<br/>${eSmall} Reactions: ${m.target_reactions}<br/>All Emojis: ${m.all_reactions}`);
+          });
+          dot.addEventListener("mouseleave", hideTip);
+          svg.appendChild(dot);
+        });
+
+        container.appendChild(svg);
+      }
+
+      function renderUserBars(view) {
+        const metric = userMetricValue;
+        const container = document.getElementById("userBarChart");
+        container.innerHTML = "";
+        const eSmall = emojiHtml(view.overview, 14);
+        const items = view.users.slice().sort((a, b) => (b[metric] - a[metric]) || (b.posts - a.posts)).slice(0, 10);
+
+        const rowH = 26;
+        const W = 440;
+        const H = Math.max(120, items.length * rowH + 18);
+        const pad = { top: 8, right: 62, bottom: 10, left: 108 };
+        const pw = W - pad.left - pad.right;
+
+        const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+        if (!items.length) {
+          svg.appendChild(svgEl("text", { x: W / 2, y: H / 2, "text-anchor": "middle", fill: "#949ba4" }, "No user data"));
+          container.appendChild(svg);
+          return;
+        }
+
+        const maxVal = Math.max(0.01, ...items.map(u => u[metric]));
+        items.forEach((u, idx) => {
+          const y = pad.top + idx * rowH;
+          const label = u.display_name.length > 14 ? u.display_name.slice(0, 13) + "…" : u.display_name;
+          svg.appendChild(svgEl("text", { x: pad.left - 8, y: y + 16, "text-anchor": "end", fill: "#dbdee1", "font-size": 11 }, label));
+          svg.appendChild(svgEl("rect", { x: pad.left, y: y + 5, width: pw, height: 14, rx: 3, fill: "#1e1f22" }));
+
+          const val = u[metric];
+          const w = val > 0 ? Math.max(4, (val / maxVal) * pw) : 0;
+          const bar = svgEl("rect", {
+            x: pad.left, y: y + 5, width: w, height: 14, rx: 3,
+            fill: metric === "posts" ? "#6c7382" : "#5865f2",
+            style: "cursor:pointer;"
+          });
+          bar.addEventListener("mousemove", (evt) => {
+            showTip(evt, `<strong>${esc(u.display_name)}</strong><br/>${eSmall} Reactions: ${u.target_reactions}<br/>Posts: ${u.posts}<br/>${eSmall}/Post: ${u.reactions_per_post.toFixed(2)}<br/>All Reactions: ${u.all_reactions}`);
+          });
+          bar.addEventListener("mouseleave", hideTip);
+          svg.appendChild(bar);
+
+          const valLabel = metric === "reactions_per_post" ? val.toFixed(2) : val.toLocaleString();
+          svg.appendChild(svgEl("text", { x: pad.left + pw + 8, y: y + 16, "text-anchor": "start", fill: "#949ba4", "font-size": 11, "font-family": "var(--mono)" }, valLabel));
+        });
+
+        container.appendChild(svg);
+      }
+
+      function renderTopEmojis(view) {
+        const grid = document.getElementById("emojiGrid");
+        grid.innerHTML = "";
+        const emojis = view.top_emojis;
+        if (!emojis.length) {
+          grid.innerHTML = '<div class="section-sub">No emoji reactions recorded.</div>';
+          return;
+        }
+        const maxCnt = Math.max(1, ...emojis.map(e => e.count));
+        emojis.forEach((e) => {
+          const row = document.createElement("div");
+          row.className = "emoji-row";
+          const nameWrap = document.createElement("div");
+          nameWrap.className = "emoji-name";
+          nameWrap.title = e.display;
+          const eUrl = safeUrl(e.emoji_url);
+          if (eUrl) {
+            const img = document.createElement("img");
+            img.className = "rxn-emoji-img";
+            img.src = eUrl;
+            img.alt = e.display;
+            img.onerror = () => { img.style.display = "none"; };
+            nameWrap.appendChild(img);
+          }
+          const span = document.createElement("span");
+          span.textContent = e.display;
+          nameWrap.appendChild(span);
+
+          const track = document.createElement("div");
+          track.className = "emoji-track";
+          const fill = document.createElement("div");
+          fill.className = "emoji-fill";
+          fill.style.width = ((e.count / maxCnt) * 100).toFixed(1) + "%";
+          track.appendChild(fill);
+
+          const cnt = document.createElement("div");
+          cnt.className = "emoji-cnt";
+          cnt.textContent = e.count.toLocaleString();
+
+          row.appendChild(nameWrap);
+          row.appendChild(track);
+          row.appendChild(cnt);
+          grid.appendChild(row);
+        });
+      }
+
+      function renderPostNode(p, rankIdx) {
+        const msg = document.createElement("article");
+        msg.className = "discord-msg";
+        msg.dataset.postId = p.id;
+
+        msg.appendChild(makeAvatarNode(p.author_avatar_url, p.avatar_color, p.initial, "discord-av"));
+
+        const body = document.createElement("div");
+        const head = document.createElement("div");
+        head.className = "discord-msg-head";
+
+        const left = document.createElement("div");
+        left.className = "discord-author-wrap";
+        left.innerHTML = `
+          <span class="discord-author">${esc(p.author_name)}</span>
+          <span class="discord-handle">@${esc(p.author_username)}</span>
+          <span class="discord-time">${esc(p.created_at_display)}</span>
+          ${p.is_forwarded ? '<span class="discord-fwd">Forwarded</span>' : ""}
+        `;
+
+        const right = document.createElement("div");
+        right.className = "post-actions";
+        const jUrl = safeUrl(p.jump_url);
+        if (jUrl) {
+          const a = document.createElement("a");
+          a.className = "jump-btn";
+          a.href = jUrl;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = "Open in Discord ↗";
+          right.appendChild(a);
+        }
+        const rank = document.createElement("span");
+        rank.className = "discord-rank";
+        rank.textContent = `#${rankIdx}`;
+        right.appendChild(rank);
+
+        head.appendChild(left);
+        head.appendChild(right);
+        body.appendChild(head);
+
+        if (p.content && p.content.trim()) {
+          const textDiv = document.createElement("div");
+          textDiv.className = "discord-text";
+          textDiv.innerHTML = formatMessageText(p.content);
+          body.appendChild(textDiv);
+        }
+
+        if (p.media && p.media.length) {
+          const mediaGrid = document.createElement("div");
+          mediaGrid.className = "discord-media-grid";
+          p.media.forEach((item) => {
+            const url = safeUrl(item.url);
+            if (!url) return;
+            if (item.kind === "image") {
+              const img = document.createElement("img");
+              img.className = "discord-img";
+              img.src = url;
+              img.alt = item.filename || "image";
+              img.loading = "lazy";
+              img.addEventListener("click", () => {
+                lightboxImg.src = url;
+                lightbox.classList.add("open");
+              });
+              img.onerror = () => {
+                const fb = document.createElement("div");
+                fb.className = "media-fallback";
+                fb.innerHTML = `<span>Image unavailable (CDN expired): <strong>${esc(item.filename)}</strong></span>`;
+                img.replaceWith(fb);
+              };
+              mediaGrid.appendChild(img);
+            } else if (item.kind === "video") {
+              const vid = document.createElement("video");
+              vid.className = "discord-video";
+              vid.src = url;
+              vid.controls = true;
+              vid.preload = "metadata";
+              mediaGrid.appendChild(vid);
+            } else {
+              const fb = document.createElement("div");
+              fb.className = "media-fallback";
+              fb.innerHTML = `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(item.filename || "Attachment")}</a>`;
+              mediaGrid.appendChild(fb);
+            }
+          });
+          if (mediaGrid.childNodes.length) body.appendChild(mediaGrid);
+        }
+
+        if (p.embeds && p.embeds.length) {
+          p.embeds.forEach((emb) => {
+            const card = document.createElement("div");
+            card.className = "discord-embed";
+            if (emb.title) {
+              const t = document.createElement("div");
+              t.className = "discord-embed-title";
+              t.textContent = emb.title;
+              card.appendChild(t);
+            }
+            if (emb.description) {
+              const d = document.createElement("div");
+              d.className = "discord-embed-desc";
+              d.textContent = emb.description;
+              card.appendChild(d);
+            }
+            body.appendChild(card);
+          });
+        }
+
+        const rxns = document.createElement("div");
+        rxns.className = "discord-reactions";
+        (p.reactions || []).forEach((r) => {
+          const pill = document.createElement("span");
+          pill.className = "rxn-pill" + (r.is_target ? " is-target" : "");
+          if (r.burst_count > 0) pill.title = `Normal: ${r.normal_count}, Super: ${r.burst_count}`;
+          const emojiUrl = safeUrl(r.emoji_url);
+          if (emojiUrl) {
+            const eImg = document.createElement("img");
+            eImg.className = "rxn-emoji-img";
+            eImg.src = emojiUrl;
+            eImg.alt = r.display;
+            eImg.onerror = () => {
+              const txt = document.createElement("span");
+              txt.textContent = r.display;
+              eImg.replaceWith(txt);
+            };
+            pill.appendChild(eImg);
+          } else {
+            const eSpan = document.createElement("span");
+            eSpan.textContent = r.display;
+            pill.appendChild(eSpan);
+          }
+          const cntSpan = document.createElement("span");
+          cntSpan.textContent = String(r.count);
+          pill.appendChild(cntSpan);
+          if (r.burst_count > 0) {
+            const bSpan = document.createElement("span");
+            bSpan.className = "rxn-burst-tag";
+            bSpan.textContent = "✦";
+            pill.appendChild(bSpan);
+          }
+          rxns.appendChild(pill);
+        });
+        body.appendChild(rxns);
+        msg.appendChild(body);
+        return msg;
+      }
+
+      function renderModalContent() {
+        if (!modalCurrentUser) return;
+        const user = modalCurrentUser;
+        const view = currentView();
+        const ov = view.overview;
+        const eSmall = emojiHtml(ov, 14);
+
+        modalTabPosts.classList.toggle("active", modalActiveTab === "posts");
+        modalTabStats.classList.toggle("active", modalActiveTab === "stats");
+        modalUserBody.innerHTML = "";
+
+        if (modalActiveTab === "posts") {
+          if (!user.top_3_posts || !user.top_3_posts.length) {
+            modalUserBody.innerHTML = `<div style="padding:28px;text-align:center;color:var(--muted);">No posts by <strong>${esc(user.display_name)}</strong> received ${eSmall} reactions.</div>`;
+          } else {
+            user.top_3_posts.forEach((p, idx) => {
+              modalUserBody.appendChild(renderPostNode(p, idx + 1));
+            });
+          }
+          return;
+        }
+
+        const wrap = document.createElement("div");
+        wrap.className = "modal-stats";
+
+        const title = document.createElement("h3");
+        title.className = "modal-stats-title";
+        title.innerHTML = `Posts by ${eSmall} Reaction Count`;
+        wrap.appendChild(title);
+
+        const list = document.createElement("div");
+        list.className = "breakdown-list";
+        const rows = user.reaction_breakdown || [];
+        const maxPostsInBucket = Math.max(1, ...rows.map(r => r.posts));
+
+        rows.forEach((r) => {
+          const row = document.createElement("div");
+          row.className = "breakdown-row";
+
+          const key = document.createElement("div");
+          key.className = "breakdown-key";
+          key.innerHTML = `${r.reactions} ${eSmall}`;
+
+          const track = document.createElement("div");
+          track.className = "breakdown-track";
+          const fill = document.createElement("div");
+          fill.className = "breakdown-fill" + (r.reactions === 0 ? " is-zero" : "");
+          fill.style.width = ((r.posts / maxPostsInBucket) * 100).toFixed(1) + "%";
+          track.appendChild(fill);
+
+          const val = document.createElement("div");
+          val.className = "breakdown-val";
+          val.textContent = `${r.posts.toLocaleString()} ${r.posts === 1 ? "post" : "posts"} (${r.pct.toFixed(1)}%)`;
+
+          row.append(key, track, val);
+          list.appendChild(row);
+        });
+        wrap.appendChild(list);
+
+        if (user.emoji_breakdown && user.emoji_breakdown.length) {
+          const eTitle = document.createElement("h3");
+          eTitle.className = "modal-stats-title";
+          eTitle.textContent = "All Emojis Received";
+          wrap.appendChild(eTitle);
+
+          const rxnWrap = document.createElement("div");
+          rxnWrap.className = "discord-reactions";
+          user.emoji_breakdown.forEach((e) => {
+            const pill = document.createElement("span");
+            pill.className = "rxn-pill";
+            const eUrl = safeUrl(e.emoji_url);
+            if (eUrl) {
+              const img = document.createElement("img");
+              img.className = "rxn-emoji-img";
+              img.src = eUrl;
+              img.alt = e.display;
+              img.onerror = () => {
+                const txt = document.createElement("span");
+                txt.textContent = e.display;
+                img.replaceWith(txt);
+              };
+              pill.appendChild(img);
+            } else {
+              const sp = document.createElement("span");
+              sp.textContent = e.display;
+              pill.appendChild(sp);
+            }
+            const cnt = document.createElement("span");
+            cnt.textContent = e.count.toLocaleString();
+            pill.appendChild(cnt);
+            rxnWrap.appendChild(pill);
+          });
+          wrap.appendChild(rxnWrap);
+        }
+
+        modalUserBody.appendChild(wrap);
+      }
+
+      function openUserModal(user, tab) {
+        const view = currentView();
+        const ov = view.overview;
+        const eSmall = emojiHtml(ov, 14);
+        const ppr = user.posts_per_reaction !== null ? `${user.posts_per_reaction.toFixed(1)} posts/${eSmall}` : "—";
+
+        modalCurrentUser = user;
+        modalActiveTab = tab || "posts";
+
+        modalUserHeader.innerHTML = "";
+        modalUserHeader.appendChild(makeAvatarNode(user.avatar_url, user.avatar_color, user.initial, "discord-av"));
+        const info = document.createElement("div");
+        info.innerHTML = `
+          <div class="modal-title" id="modalUserTitle">${esc(user.display_name)}</div>
+          <div class="modal-sub">
+            ${user.posts.toLocaleString()} posts &bull; ${user.target_reactions.toLocaleString()} ${eSmall}
+            (${user.reactions_per_post.toFixed(2)}/post &bull; ${ppr}) &bull; ${user.all_reactions.toLocaleString()} total reactions
+          </div>
+        `;
+        modalUserHeader.appendChild(info);
+
+        renderModalContent();
+        userModal.classList.add("open");
+      }
+
+      function closeUserModal() {
+        modalCurrentUser = null;
+        userModal.classList.remove("open");
+      }
+
+      modalTabPosts.addEventListener("click", () => {
+        modalActiveTab = "posts";
+        renderModalContent();
+      });
+      modalTabStats.addEventListener("click", () => {
+        modalActiveTab = "stats";
+        renderModalContent();
+      });
+
+      function renderLeaderboard(view) {
+        const tbody = document.getElementById("leaderboardBody");
+        const footer = document.getElementById("leaderboardFooter");
+        const eSmall = emojiHtml(view.overview, 14);
+        const query = userSearch.value.trim().toLowerCase();
+
+        document.querySelectorAll("#leaderboardTable th[data-col]").forEach((th) => {
+          th.classList.toggle("sort-active", Number(th.dataset.col) === sortCol);
+        });
+
+        const keyMap = [
+          d => d.origRank,
+          d => d.u.display_name,
+          d => d.u.posts,
+          d => d.u.target_reactions,
+          d => d.u.all_reactions,
+          d => d.u.reactions_per_post,
+          d => d.u.posts_per_reaction === null ? (sortDesc ? -1 : Infinity) : d.u.posts_per_reaction,
+        ];
+        const getter = keyMap[sortCol] || keyMap[3];
+
+        const allSorted = view.users.map((u, idx) => ({ u, origRank: idx + 1 }));
+        allSorted.sort((a, b) => {
+          const va = getter(a);
+          const vb = getter(b);
+          if (typeof va === "string") return sortDesc ? vb.localeCompare(va) : va.localeCompare(vb);
+          return sortDesc ? vb - va : va - vb;
+        });
+
+        const matched = allSorted.filter(({ u }) =>
+          !query || u.display_name.toLowerCase().includes(query) || u.username.toLowerCase().includes(query)
+        );
+
+        const visible = matched.slice(0, userVisibleLimit);
+        tbody.innerHTML = "";
+
+        if (!visible.length) {
+          const emptyTr = document.createElement("tr");
+          const emptyTd = document.createElement("td");
+          emptyTd.colSpan = 8;
+          emptyTd.style.textAlign = "center";
+          emptyTd.style.color = "var(--muted)";
+          emptyTd.style.padding = "20px";
+          emptyTd.textContent = "No matching users.";
+          emptyTr.appendChild(emptyTd);
+          tbody.appendChild(emptyTr);
+        }
+
+        visible.forEach(({ u, origRank }) => {
+          const tr = document.createElement("tr");
+
+          const tdRank = document.createElement("td");
+          tdRank.className = "num";
+          tdRank.textContent = String(origRank);
+
+          const tdUser = document.createElement("td");
+          const btn = document.createElement("button");
+          btn.className = "user-btn";
+          btn.type = "button";
+          btn.appendChild(makeAvatarNode(u.avatar_url, u.avatar_color, u.initial, "mini-av"));
+          const lbl = document.createElement("span");
+          lbl.className = "user-label";
+          lbl.textContent = u.display_name;
+          btn.appendChild(lbl);
+          btn.addEventListener("click", () => openUserModal(u, "posts"));
+          tdUser.appendChild(btn);
+
+          const tdPosts = document.createElement("td");
+          tdPosts.className = "num";
+          tdPosts.textContent = u.posts.toLocaleString();
+
+          const tdRxns = document.createElement("td");
+          tdRxns.className = "num";
+          tdRxns.innerHTML = `<strong>${u.target_reactions.toLocaleString()}</strong>`;
+
+          const tdAll = document.createElement("td");
+          tdAll.className = "num";
+          tdAll.textContent = u.all_reactions.toLocaleString();
+
+          const tdRpp = document.createElement("td");
+          tdRpp.className = "num";
+          tdRpp.innerHTML = `${u.reactions_per_post.toFixed(2)} ${eSmall}`;
+
+          const tdPpr = document.createElement("td");
+          tdPpr.className = "num";
+          tdPpr.textContent = u.posts_per_reaction !== null ? u.posts_per_reaction.toFixed(1) : "—";
+
+          const tdAct = document.createElement("td");
+          tdAct.className = "num";
+          const viewBtn = document.createElement("button");
+          viewBtn.className = "row-btn";
+          viewBtn.type = "button";
+          viewBtn.textContent = "Posts & Stats";
+          viewBtn.addEventListener("click", () => openUserModal(u, "posts"));
+          tdAct.appendChild(viewBtn);
+
+          tr.append(tdRank, tdUser, tdPosts, tdRxns, tdAll, tdRpp, tdPpr, tdAct);
+          tbody.appendChild(tr);
+        });
+
+        document.getElementById("userCountLabel").textContent =
+          matched.length > visible.length
+            ? `Showing ${visible.length} of ${matched.length} users`
+            : `${matched.length} user(s)`;
+
+        if (matched.length > userVisibleLimit) {
+          footer.style.display = "flex";
+          footer.innerHTML = "";
+          const moreBtn = document.createElement("button");
+          moreBtn.className = "btn";
+          moreBtn.textContent = `Show more (${matched.length - userVisibleLimit} remaining)`;
+          moreBtn.onclick = () => { userVisibleLimit += 25; renderLeaderboard(currentView()); };
+
+          const allBtn = document.createElement("button");
+          allBtn.className = "btn btn-primary";
+          allBtn.textContent = `Show all (${matched.length})`;
+          allBtn.onclick = () => { userVisibleLimit = matched.length; renderLeaderboard(currentView()); };
+
+          footer.append(moreBtn, allBtn);
+        } else if (userVisibleLimit > 10 && matched.length > 10) {
+          footer.style.display = "flex";
+          footer.innerHTML = "";
+          const collapseBtn = document.createElement("button");
+          collapseBtn.className = "btn";
+          collapseBtn.textContent = "Show top 10";
+          collapseBtn.onclick = () => { userVisibleLimit = 10; renderLeaderboard(currentView()); };
+          footer.appendChild(collapseBtn);
+        } else {
+          footer.style.display = "none";
+        }
+      }
+
+      function populateAuthorFilter(view) {
+        const prev = authorFilter.value;
+        authorFilter.innerHTML = `<option value="">All users (${view.target_posts.length})</option>`;
+        view.authors_with_target_posts.forEach((a) => {
+          const opt = document.createElement("option");
+          opt.value = a.id;
+          opt.textContent = a.name;
+          authorFilter.appendChild(opt);
+        });
+        if (prev && view.authors_with_target_posts.some(a => a.id === prev)) {
+          authorFilter.value = prev;
+        }
+      }
+
+      function renderPosts(view) {
+        const postsContainer = document.getElementById("postsContainer");
+        const postsFooter = document.getElementById("postsFooter");
+        document.getElementById("postsSectionTitle").innerHTML =
+          `Top Posts by ${emojiHtml(view.overview, 18)} (${view.target_posts.length})`;
+
+        const authorId = authorFilter.value;
+        const query = postSearch.value.trim().toLowerCase();
+        const sortMode = postSortValue;
+
+        let filtered = view.target_posts.filter((p) => {
+          if (authorId && p.author_id !== authorId) return false;
+          if (query) {
+            const hay = [
+              p.content,
+              p.author_name,
+              ...(p.media || []).map(m => m.filename || ""),
+            ].join(" ").toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        }).slice();
+
+        if (sortMode === "date_desc") {
+          filtered.sort((a, b) => b.created_at_ts - a.created_at_ts);
+        } else if (sortMode === "date_asc") {
+          filtered.sort((a, b) => a.created_at_ts - b.created_at_ts);
+        } else {
+          filtered.sort((a, b) => (b.target_count - a.target_count) || (b.total_reactions - a.total_reactions) || (b.created_at_ts - a.created_at_ts));
+        }
+
+        postsContainer.innerHTML = "";
+        if (!filtered.length) {
+          postsContainer.innerHTML = `<div style="padding:24px;color:var(--muted);text-align:center;">No matching posts found.</div>`;
+          postsFooter.style.display = "none";
+          return;
+        }
+
+        filtered.slice(0, postVisibleLimit).forEach((p, idx) => {
+          postsContainer.appendChild(renderPostNode(p, idx + 1));
+        });
+
+        if (filtered.length > postVisibleLimit) {
+          postsFooter.style.display = "flex";
+          postsFooter.innerHTML = "";
+          const moreBtn = document.createElement("button");
+          moreBtn.className = "btn";
+          moreBtn.textContent = `Show more (${filtered.length - postVisibleLimit} remaining)`;
+          moreBtn.onclick = () => { postVisibleLimit += 25; renderPosts(currentView()); };
+
+          const allBtn = document.createElement("button");
+          allBtn.className = "btn btn-primary";
+          allBtn.textContent = `Show all (${filtered.length})`;
+          allBtn.onclick = () => { postVisibleLimit = filtered.length; renderPosts(currentView()); };
+
+          postsFooter.append(moreBtn, allBtn);
+        } else {
+          postsFooter.style.display = "none";
+        }
+      }
+
+      function renderAll() {
+        const view = currentView();
+        modeAllBtn.classList.toggle("active", currentMode === "all");
+        modeMediaBtn.classList.toggle("active", currentMode === "media");
+        renderSummary(view);
+        renderMonthly(view);
+        renderUserBars(view);
+        renderTopEmojis(view);
+        renderLeaderboard(view);
+        populateAuthorFilter(view);
+        renderPosts(view);
+      }
+
+      modeAllBtn.addEventListener("click", () => {
+        if (currentMode !== "all") {
+          currentMode = "all";
+          userVisibleLimit = 10;
+          postVisibleLimit = 15;
+          renderAll();
+        }
+      });
+      modeMediaBtn.addEventListener("click", () => {
+        if (currentMode !== "media") {
+          currentMode = "media";
+          userVisibleLimit = 10;
+          postVisibleLimit = 15;
+          renderAll();
+        }
+      });
+
+      userSearch.addEventListener("input", () => {
+        userVisibleLimit = 10;
+        renderLeaderboard(currentView());
+      });
+      document.querySelectorAll("#leaderboardTable th[data-col]").forEach((th) => {
+        th.addEventListener("click", () => {
+          const col = Number(th.dataset.col);
+          const type = th.dataset.type;
+          sortDesc = sortCol === col ? !sortDesc : type === "num";
+          sortCol = col;
+          renderLeaderboard(currentView());
+        });
+      });
+
+      authorFilter.addEventListener("change", () => { postVisibleLimit = 15; renderPosts(currentView()); });
+      postSearch.addEventListener("input", () => { postVisibleLimit = 15; renderPosts(currentView()); });
+
+      modalCloseBtn.addEventListener("click", closeUserModal);
+      userModal.addEventListener("click", (e) => {
+        if (e.target === userModal) closeUserModal();
+      });
+      lightbox.addEventListener("click", () => {
+        lightbox.classList.remove("open");
+        lightboxImg.src = "";
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          openSelects.forEach(fn => fn());
+          if (lightbox.classList.contains("open")) {
+            lightbox.classList.remove("open");
+            lightboxImg.src = "";
+          } else if (userModal.classList.contains("open")) {
+            closeUserModal();
+          }
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

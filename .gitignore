@@ -1,0 +1,11 @@
+# Secrets & local config
+.env
+
+# Exported channel data & generated reports
+data/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
